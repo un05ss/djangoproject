@@ -1,0 +1,97 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ note.title }} - Note{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1>{{ note.title }}</h1>
+      <p class="text-muted">Dernière mise à jour : {{ note.updated_at|date:'d/m/Y H:i' }}</p>
+    </div>
+    <div>
+      {% if can_edit %}
+        <a class="btn btn-outline-primary" href="{% url 'notes:note_edit' note.pk %}">Modifier</a>
+      {% endif %}
+      {% if note.owner == request.user %}
+        <a class="btn btn-outline-secondary" href="{% url 'notes:note_share' note.pk %}">Partager</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row gy-4">
+    <div class="col-lg-8">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="mb-3">{{ note.content|linebreaksbr }}</div>
+          <div class="text-muted small">Catégorie : {{ note.category }} | Dossier : {{ note.folder }}</div>
+          <div class="mt-3">
+            {% for tag in note.tags.all %}
+              <span class="badge bg-secondary">{{ tag.name }}</span>
+            {% empty %}
+              <span class="text-muted">Pas de tags</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5>Commentaires</h5>
+          {% for comment in note.comments.all %}
+            <div class="border rounded p-3 mb-3">
+              <strong>{{ comment.author }}</strong> <span class="text-muted">{{ comment.created_at|date:'d/m/Y H:i' }}</span>
+              <p class="mb-0">{{ comment.content }}</p>
+            </div>
+          {% empty %}
+            <div class="alert alert-secondary">Aucun commentaire pour l’instant.</div>
+          {% endfor %}
+          {% if can_comment %}
+            <form method="post" action="{% url 'notes:note_comment' note.pk %}">
+              {% csrf_token %}
+              {{ comment_form.as_p }}
+              <button class="btn btn-success" type="submit">Envoyer</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5>Partage et versions</h5>
+          <p class="mb-2">Partagé avec :</p>
+          <ul class="list-unstyled">
+            {% for share in note.noteshare_set.all %}
+              <li><strong>{{ share.user.username }}</strong> — {{ share.get_permission_display }}</li>
+            {% empty %}
+              <li class="text-muted">Aucun partage</li>
+            {% endfor %}
+          </ul>
+          <a class="btn btn-outline-secondary w-100 mb-2" href="{% url 'notes:note_versions' note.pk %}">Historique des versions</a>
+          {% if oldest_version and latest_version %}
+            <a class="btn btn-outline-secondary w-100 mb-2" href="{% url 'notes:note_compare' note.pk %}?left={{ oldest_version.pk }}&right={{ latest_version.pk }}">Comparer versions</a>
+          {% endif %}
+          {% if note.owner == request.user %}
+            <hr>
+            <h6>Partager cette note</h6>
+            <form method="post" action="{% url 'notes:note_share' note.pk %}">
+              {% csrf_token %}
+              <div class="mb-2">{{ share_form.username.label_tag }}{{ share_form.username }}</div>
+              <div class="mb-3">{{ share_form.permission.label_tag }}{{ share_form.permission }}</div>
+              <button class="btn btn-success w-100" type="submit">Partager</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>Export</h5>
+          <a class="btn btn-outline-primary w-100 mb-2" href="{% url 'notes:export_markdown' note.pk %}">Exporter Markdown</a>
+          <a class="btn btn-outline-primary w-100" href="{% url 'notes:export_pdf' note.pk %}">Exporter PDF</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

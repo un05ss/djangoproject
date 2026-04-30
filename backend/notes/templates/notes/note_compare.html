@@ -1,0 +1,32 @@
+{% extends 'base/base.html' %}
+{% block title %}Comparer versions{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row">
+    <div class="col-12">
+      <h1>Comparer les versions</h1>
+      <div class="row mt-4">
+        <div class="col-md-6">
+          <div class="card shadow-sm mb-3">
+            <div class="card-body">
+              <h5>Version gauche</h5>
+              <p class="text-muted">{{ left.version_number }} — {{ left.created_at|date:'d/m/Y H:i' }}</p>
+              <pre class="bg-light p-3 rounded">{{ left.content }}</pre>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card shadow-sm mb-3">
+            <div class="card-body">
+              <h5>Version droite</h5>
+              <p class="text-muted">{{ right.version_number }} — {{ right.created_at|date:'d/m/Y H:i' }}</p>
+              <pre class="bg-light p-3 rounded">{{ right.content }}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a class="btn btn-link" href="{{ note.get_absolute_url }}">Retour à la note</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base/base.html' %}
+{% block title %}{% if form.instance.pk %}Modifier la note{% else %}Créer une note{% endif %}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-xl-8">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h1 class="mb-4">{% if form.instance.pk %}Modifier{% else %}Créer{% endif %} une note</h1>
+          <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="mb-3">{{ form.title.label_tag }}{{ form.title }}</div>
+            <div class="mb-3">{{ form.category.label_tag }}{{ form.category }}</div>
+            <div class="mb-3">{{ form.folder.label_tag }}{{ form.folder }}</div>
+            <div class="mb-3">{{ form.tags.label_tag }}{{ form.tags }}</div>
+            <div class="mb-3">{{ form.is_markdown }} {{ form.is_markdown.label_tag }}</div>
+            <div class="mb-3">{{ form.is_public }} {{ form.is_public.label_tag }}</div>
+            <div class="mb-3">{{ form.content.label_tag }}{{ form.content }}</div>
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            {% if form.instance.pk %}
+              <button id="autosave-button" type="button" class="btn btn-outline-secondary ms-2" data-note-id="{{ form.instance.pk }}">Sauvegarder</button>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+      <div class="mt-4">
+        <h5>Aperçu Markdown</h5>
+        <div id="markdown-preview" class="note-preview"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% load static %}
+<script src="{% static 'notes/js/note_editor.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base/base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h1>Bienvenue, {{ request.user.first_name|default:request.user.username }} !</h1>
+          <p>Gérez vos notes collaboratives, suivez l’historique et partagez avec vos collègues.</p>
+          <div class="row g-3 mt-4">
+            <div class="col-md-4">
+              <div class="p-3 bg-primary text-white rounded">Notes créées<br><strong>{{ created_notes }}</strong></div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 bg-success text-white rounded">Notes partagées<br><strong>{{ shared_notes }}</strong></div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 bg-warning text-dark rounded">Commentaires reçus<br><strong>{{ comments_received }}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>Actions rapides</h5>
+          <a class="btn btn-outline-primary me-2" href="{% url 'notes:note_create' %}">Nouvelle note</a>
+          <a class="btn btn-outline-secondary" href="{% url 'notes:note_list' %}">Voir mes notes</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>Notifications</h5>
+          <ul class="list-unstyled">
+            {% for notification in notifications %}
+              <li class="mb-3">
+                <strong>{{ notification.actor }}</strong> {{ notification.verb }}<br>
+                <small class="text-muted">{{ notification.created_at|date:'d/m/Y H:i' }}</small>
+              </li>
+            {% empty %}
+              <li class="text-muted">Aucune notification.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
