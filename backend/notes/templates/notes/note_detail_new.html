@@ -1,0 +1,274 @@
+{% extends 'base/base.html' %}
+{% load notes_extras %}
+{% block title %}{{ note.title }} - Note{% endblock %}
+
+{% block stylesheets %}
+<style>
+  .note-header {
+    background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .note-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0;
+  }
+  
+  .note-actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .btn-note {
+    background: white;
+    color: #0d47a1;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .btn-note:hover {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
+  }
+  
+  .note-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+  
+  .note-meta {
+    color: #999;
+    font-size: 13px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .note-content {
+    line-height: 1.8;
+    color: #333;
+  }
+  
+  .note-tags {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+  }
+  
+  .badge,
+  .tag-link {
+    background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-right: 5px;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .tag-link:hover {
+    opacity: 0.9;
+  }
+
+  .note-media-section {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background: #fbfbfb;
+  }
+
+  .note-media-image {
+    margin-bottom: 15px;
+  }
+
+  .note-media-image img {
+    width: 100%;
+    border-radius: 8px;
+  }
+
+  .note-media-links ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  
+  .comment-section h5 {
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  
+  .comment-item {
+    border: 1px solid #eee;
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+  
+  .comment-author {
+    font-weight: 600;
+    color: #0d47a1;
+  }
+  
+  .comment-date {
+    color: #999;
+    font-size: 12px;
+  }
+  
+  .comment-form {
+    background: #f8f9fa;
+    border-radius: 4px;
+    padding: 15px;
+    margin-top: 20px;
+  }
+  
+  textarea {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 12px;
+    font-family: Arial, sans-serif;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="note-header">
+  <div>
+    <h1><i class="fas fa-sticky-note"></i> {{ note.title }}</h1>
+    <small>Dernière mise à jour : {{ note.updated_at|date:'d/m/Y H:i' }}</small>
+  </div>
+  <div class="note-actions">
+    {% if can_edit %}
+      <a href="{% url 'notes:note_edit' note.pk %}" class="btn btn-note">
+        <i class="fas fa-edit"></i> Modifier
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="note-card">
+      <div class="note-meta">
+        <i class="fas fa-user"></i> {{ note.owner.username }} | 
+        <i class="fas fa-folder"></i> {{ note.category }} | 
+        <i class="fas fa-calendar"></i> {{ note.created_at|date:'d/m/Y' }}
+      </div>
+      
+      <div class="note-content">
+        {{ note.content|render_note_content:note.is_markdown }}
+      </div>
+
+      {% get_note_media note.content note.is_markdown note.media_urls as note_media %}
+      {% if note_media.images or note_media.links or note.media_file %}
+        <div class="note-media-section">
+          <h5><i class="fas fa-photo-video"></i> Médias</h5>
+          {% for image in note_media.images %}
+            <div class="note-media-image">
+              <img src="{{ image.url }}" alt="{{ image.alt }}" />
+            </div>
+          {% endfor %}
+          {% if note.media_file %}
+            <div class="note-media-links" style="margin-top:1rem;">
+              <h6>Fichier uploadé</h6>
+              {% if note.media_file|is_image_file %}
+                <div class="note-media-image">
+                  <img src="{{ note.media_file.url }}" alt="Fichier média" />
+                </div>
+              {% endif %}
+              <a href="{{ note.media_file.url }}" target="_blank" rel="noopener noreferrer">Télécharger / ouvrir le fichier</a>
+            </div>
+          {% endif %}
+{% if note.media_file %}
+                <div class="note-media-links" style="margin-top:1rem;">
+                  <h6>Fichier uploadé</h6>
+                  {% if note.media_file|is_image_file %}
+                    <div class="note-media-image">
+                      <img src="{{ note.media_file.url }}" alt="Fichier média" />
+                    </div>
+                  {% endif %}
+                  <a href="{{ note.media_file.url }}" target="_blank" rel="noopener noreferrer">Télécharger / ouvrir le fichier</a>
+                </div>
+              {% endif %}
+              {% if note_media.links %}
+            <div class="note-media-links">
+              <h6>Liens détectés</h6>
+              <ul>
+                {% for media_link in note_media.links %}
+                  <li><a href="{{ media_link.url }}" target="_blank" rel="noopener noreferrer">{{ media_link.text }}</a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="note-tags">
+        {% for tag in note.tags.all %}
+          <a class="badge tag-link" href="{% url 'notes:note_list' %}?q={{ tag.name|urlencode }}">{{ tag.name }}</a>
+        {% empty %}
+          <span class="text-muted"><i class="fas fa-tag"></i> Pas de tags</span>
+        {% endfor %}
+      </div>
+    </div>
+    
+    <div class="note-card">
+      <div class="comment-section">
+        <h5><i class="fas fa-comments"></i> Commentaires ({{ note.comments.count }})</h5>
+        
+        {% for comment in note.comments.all %}
+          <div class="comment-item">
+            <span class="comment-author"><i class="fas fa-user-circle"></i> {{ comment.author }}</span>
+            <span class="comment-date">{{ comment.created_at|date:'d/m/Y H:i' }}</span>
+            <p class="mb-0 mt-2">{{ comment.content }}</p>
+          </div>
+        {% empty %}
+          <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle"></i> Aucun commentaire pour l'instant.
+          </div>
+        {% endfor %}
+        
+        {% if can_comment %}
+          <div class="comment-form">
+            <h6><i class="fas fa-pen"></i> Ajouter un commentaire</h6>
+            <form method="post" action="{% url 'notes:note_comment' note.pk %}">
+              {% csrf_token %}
+              {{ comment_form.as_p }}
+              <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%); border: none; color: white; padding: 8px 15px; border-radius: 4px; cursor: pointer;">
+                <i class="fas fa-paper-plane"></i> Publier
+              </button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-4">
+    <div class="note-card">
+      <h5><i class="fas fa-info-circle"></i> Informations</h5>
+      <ul style="list-style: none; padding: 0;">
+        <li><strong>Propriétaire :</strong> {{ note.owner.get_full_name|default:note.owner.username }}</li>
+        <li><strong>Catégorie :</strong> {{ note.category }}</li>
+        <li><strong>Créée :</strong> {{ note.created_at|date:'d/m/Y H:i' }}</li>
+        <li><strong>Modifiée :</strong> {{ note.updated_at|date:'d/m/Y H:i' }}</li>
+        <li><strong>Statut :</strong> {% if note.is_public %}<span class="badge bg-success"><i class="fas fa-globe"></i> Public</span>{% else %}<span class="badge bg-danger"><i class="fas fa-lock"></i> Privé</span>{% endif %}</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

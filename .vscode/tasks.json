@@ -1,0 +1,28 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Django Server",
+			"type": "shell",
+			"command": "c:/python314/python.exe"
+		},
+		{
+			"label": "Django Runserver",
+			"type": "shell",
+			"command": "c:/python314/python.exe",
+			"args": [
+				".\\backend\\manage.py",
+				"runserver"
+			]
+		},
+		{
+			"label": "Django Migrate",
+			"type": "shell",
+			"command": "c:/python314/python.exe",
+			"args": [
+				".\\backend\\manage.py",
+				"migrate"
+			]
+		}
+	]
+}

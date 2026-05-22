@@ -7,7 +7,7 @@
       <div class="card shadow-sm mb-4">
         <div class="card-body">
           <h1>Bienvenue, {{ request.user.first_name|default:request.user.username }} !</h1>
-          <p>Gérez vos notes collaboratives, suivez l’historique et partagez avec vos collègues.</p>
+          <p>Gérez vos notes avec notesPLUS, suivez l'historique et partagez avec vos collègues.</p>
           <div class="row g-3 mt-4">
             <div class="col-md-4">
               <div class="p-3 bg-primary text-white rounded">Notes créées<br><strong>{{ created_notes }}</strong></div>
@@ -26,6 +26,73 @@
           <h5>Actions rapides</h5>
           <a class="btn btn-outline-primary me-2" href="{% url 'notes:note_create' %}">Nouvelle note</a>
           <a class="btn btn-outline-secondary" href="{% url 'notes:note_list' %}">Voir mes notes</a>
+        </div>
+      </div>
+      <div class="card shadow-sm mt-4">
+        <div class="card-body">
+          <h5>Contenu du dashboard</h5>
+          <div class="btn-group mb-3" role="group" aria-label="Dashboard toggles">
+            <button type="button" class="btn btn-outline-primary dashboard-toggle active" data-target="created-notes">Notes créées</button>
+            <button type="button" class="btn btn-outline-success dashboard-toggle" data-target="shared-notes">Notes partagées</button>
+            <button type="button" class="btn btn-outline-warning dashboard-toggle" data-target="comments-received">Commentaires reçus</button>
+          </div>
+
+          <div id="created-notes" class="dashboard-section">
+            {% if created_notes_list %}
+              <ul class="list-group mb-0">
+                {% for note in created_notes_list %}
+                  <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                      <strong>{{ note.title }}</strong><br>
+                      <small class="text-muted">Modifiée le {{ note.updated_at|date:'d/m/Y H:i' }}</small>
+                    </div>
+                    <a href="{{ note.get_absolute_url }}" class="btn btn-sm btn-primary">Voir</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="text-muted mb-0">Aucune note créée récemment.</p>
+            {% endif %}
+          </div>
+
+          <div id="shared-notes" class="dashboard-section d-none">
+            {% if shared_notes_list %}
+              <ul class="list-group mb-0">
+                {% for note in shared_notes_list %}
+                  <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                      <strong>{{ note.title }}</strong><br>
+                      <small class="text-muted">Propriétaire : {{ note.owner.username }}</small>
+                    </div>
+                    <a href="{{ note.get_absolute_url }}" class="btn btn-sm btn-success">Voir</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="text-muted mb-0">Aucune note partagée récemment.</p>
+            {% endif %}
+          </div>
+
+          <div id="comments-received" class="dashboard-section d-none">
+            {% if comments_received_list %}
+              <ul class="list-group mb-0">
+                {% for comment in comments_received_list %}
+                  <li class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div>
+                        <strong>{{ comment.author.username }}</strong> sur <em>{{ comment.note.title }}</em><br>
+                        <small class="text-muted">{{ comment.created_at|date:'d/m/Y H:i' }}</small>
+                      </div>
+                      <a href="{{ comment.note.get_absolute_url }}" class="btn btn-sm btn-warning">Voir</a>
+                    </div>
+                    <p class="mb-0 mt-2">{{ comment.content|truncatechars:120 }}</p>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="text-muted mb-0">Aucun commentaire reçu récemment.</p>
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>
@@ -49,4 +116,25 @@
     </div>
   </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const buttons = document.querySelectorAll('.dashboard-toggle');
+  const sections = document.querySelectorAll('.dashboard-section');
+
+  buttons.forEach(button => {
+    button.addEventListener('click', function() {
+      buttons.forEach(btn => btn.classList.remove('active'));
+      sections.forEach(section => section.classList.add('d-none'));
+
+      this.classList.add('active');
+      const target = this.getAttribute('data-target');
+      const section = document.getElementById(target);
+      if (section) {
+        section.classList.remove('d-none');
+      }
+    });
+  });
+});
+</script>
 {% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'base/base.html' %}
+{% block title %}Résultats de recherche{% endblock %}
+
+{% block stylesheets %}
+<style>
+  .search-header {
+    background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+  }
+  
+  .search-card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+  }
+  
+  .search-card input, .search-card select {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  
+  .search-card button {
+    background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .search-card button:hover {
+    box-shadow: 0 5px 15px rgba(13, 71, 161, 0.3);
+  }
+  
+  .note-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    transition: all 0.3s;
+    border-left: 4px solid #0d47a1;
+    margin-bottom: 20px;
+  }
+  
+  .note-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  }
+  
+  .note-card h5 {
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 10px;
+  }
+  
+  .note-card p {
+    color: #666;
+    font-size: 14px;
+  }
+  
+  .btn-view {
+    background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 15px;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  
+  .btn-view:hover {
+    box-shadow: 0 3px 10px rgba(13, 71, 161, 0.3);
+    color: white;
+    text-decoration: none;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+  }
+  
+  .empty-state i {
+    font-size: 64px;
+    margin-bottom: 20px;
+    color: #ddd;
+  }
+  
+  .result-count {
+    color: #999;
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-header">
+  <h1><i class="fas fa-search"></i> Résultats de recherche</h1>
+</div>
+
+<div class="search-card">
+  <form method="get">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        {{ search_form.q }}
+      </div>
+      <div class="col-md-4 mb-3">
+        {{ search_form.category }}
+      </div>
+      <div class="col-md-2 mb-3">
+        <button class="btn btn-search w-100" type="submit">
+          <i class="fas fa-search"></i> Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% if notes %}
+  <div class="result-count">
+    <i class="fas fa-info-circle"></i> 
+    {{ notes|length }} résultat{{ notes|pluralize }} trouvé{{ notes|pluralize }}
+  </div>
+  
+  <div class="row">
+    {% for note in notes %}
+      <div class="col-lg-6">
+        <div class="note-card">
+          <h5><i class="fas fa-sticky-note"></i> {{ note.title }}</h5>
+          <p>{{ note.content|truncatechars:150 }}</p>
+          <div style="margin-top: 15px;">
+            <small style="color: #999;">
+              <i class="fas fa-user"></i> {{ note.owner.username }} | 
+              <i class="fas fa-calendar"></i> {{ note.updated_at|date:'d/m/Y' }}
+            </small>
+          </div>
+          <a href="{{ note.get_absolute_url }}" class="btn btn-view mt-3">
+            <i class="fas fa-eye"></i> Voir la note
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <i class="fas fa-search"></i>
+    <h4>Aucun résultat</h4>
+    <p>Aucune note ne correspond à votre recherche. Essayez avec d'autres mots-clés.</p>
+  </div>
+{% endif %}
+{% endblock %}

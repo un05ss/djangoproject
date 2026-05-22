@@ -1,4 +1,5 @@
 {% extends 'base/base.html' %}
+{% load static %}
 {% block title %}{% if form.instance.pk %}Modifier la note{% else %}Créer une note{% endif %}{% endblock %}
 {% block content %}
 <div class="container py-5">
@@ -7,13 +8,30 @@
       <div class="card shadow-sm">
         <div class="card-body">
           <h1 class="mb-4">{% if form.instance.pk %}Modifier{% else %}Créer{% endif %} une note</h1>
-          <form method="post">
+          <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {{ form.non_field_errors }}
             <div class="mb-3">{{ form.title.label_tag }}{{ form.title }}</div>
             <div class="mb-3">{{ form.category.label_tag }}{{ form.category }}</div>
             <div class="mb-3">{{ form.folder.label_tag }}{{ form.folder }}</div>
-            <div class="mb-3">{{ form.tags.label_tag }}{{ form.tags }}</div>
+            <div class="mb-3">
+              {{ form.tags.label_tag }}{{ form.tags }}
+              {% if form.tags.help_text %}
+                <div class="form-text text-muted">{{ form.tags.help_text }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.media_urls.label_tag }}{{ form.media_urls }}
+              {% if form.media_urls.help_text %}
+                <div class="form-text text-muted">{{ form.media_urls.help_text }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.media_file.label_tag }}{{ form.media_file }}
+              {% if form.media_file.help_text %}
+                <div class="form-text text-muted">{{ form.media_file.help_text }}</div>
+              {% endif %}
+            </div>
             <div class="mb-3">{{ form.is_markdown }} {{ form.is_markdown.label_tag }}</div>
             <div class="mb-3">{{ form.is_public }} {{ form.is_public.label_tag }}</div>
             <div class="mb-3">{{ form.content.label_tag }}{{ form.content }}</div>
@@ -31,6 +49,7 @@
     </div>
   </div>
 </div>
-{% load static %}
+{% endblock %}
+{% block scripts %}
 <script src="{% static 'notes/js/note_editor.js' %}"></script>
 {% endblock %}

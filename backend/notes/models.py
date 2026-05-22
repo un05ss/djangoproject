@@ -5,11 +5,12 @@ from django.utils import timezone
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=120, unique=True)
+    name = models.CharField(max_length=120)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='note_categories')
 
     class Meta:
         ordering = ['name']
+        unique_together = ('name', 'owner')
 
     def __str__(self):
         return self.name
@@ -50,6 +51,8 @@ class Note(models.Model):
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, blank=True, null=True, related_name='notes')
     folder = models.ForeignKey(Folder, on_delete=models.SET_NULL, blank=True, null=True, related_name='notes')
     tags = models.ManyToManyField(Tag, blank=True, related_name='notes')
+    media_urls = models.TextField(blank=True, default='')
+    media_file = models.FileField(upload_to='note_uploads/', blank=True, null=True)
     shared_with = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         through='NoteShare',

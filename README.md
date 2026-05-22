@@ -1,6 +1,6 @@
-# Application de notes collaboratives
+# Application notesPLUS
 
-Projet Django pour créer, partager et versionner des notes collaboratives.
+Projet Django pour créer, partager et versionner des notes avec notesPLUS.
 
 ## Structure
 - `backend/` : projet Django principal

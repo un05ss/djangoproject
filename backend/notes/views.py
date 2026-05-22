@@ -28,13 +28,25 @@ class NoteListView(LoginRequiredMixin, ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        return Note.objects.filter(
+        queryset = Note.objects.filter(
             Q(owner=self.request.user) | Q(shared_with=self.request.user) | Q(is_public=True)
         ).distinct()
+        
+        # Appliquer les filtres de recherche
+        form = SearchForm(self.request.GET, user=self.request.user)
+        if form.is_valid():
+            q = form.cleaned_data.get('q')
+            category = form.cleaned_data.get('category')
+            if q:
+                queryset = queryset.filter(Q(title__icontains=q) | Q(content__icontains=q) | Q(tags__name__icontains=q)).distinct()
+            if category:
+                queryset = queryset.filter(category=category)
+        
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['search_form'] = SearchForm(user=self.request.user)
+        context['search_form'] = SearchForm(self.request.GET, user=self.request.user)
         return context
 
 
@@ -116,18 +128,36 @@ class NoteShareView(NoteAccessMixin, UserPassesTestMixin, View):
         note = self.get_note()
         form = ShareForm(request.POST)
         if form.is_valid():
-            share = form.save(commit=False)
-            share.note = note
-            share.save()
-            Notification.objects.create(
-                recipient=share.user,
-                actor=request.user,
+            share_data = form.save(commit=False)
+            share_data.note = note
+            
+            # Utiliser get_or_create pour éviter les doublons
+            share, created = NoteShare.objects.get_or_create(
                 note=note,
-                verb=f'a partagé la note avec permission {share.get_permission_display()}',
+                user=share_data.user,
+                defaults={'permission': share_data.permission}
             )
-            messages.success(request, f'Note partagée avec {share.user.username}.')
+            
+            # Si le partage existait déjà, mettre à jour la permission
+            if not created and share.permission != share_data.permission:
+                share.permission = share_data.permission
+                share.save()
+                messages.info(request, f'Permission mise à jour pour {share.user.username}.')
+            elif created:
+                Notification.objects.create(
+                    recipient=share.user,
+                    actor=request.user,
+                    note=note,
+                    verb=f'a partagé la note avec permission {share.get_permission_display()}',
+                )
+                messages.success(request, f'Note partagée avec {share.user.username}.')
+            else:
+                messages.info(request, f'La note est déjà partagée avec {share.user.username}.')
         else:
-            messages.error(request, 'Impossible de partager la note : vérifiez le nom.')
+            # Afficher les erreurs du formulaire
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f'{error}')
         return redirect(note.get_absolute_url())
 
 

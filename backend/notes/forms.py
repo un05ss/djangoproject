@@ -9,12 +9,25 @@ class NoteForm(forms.ModelForm):
     tags = forms.CharField(
         required=False,
         label='Tags (séparés par des virgules)',
+        help_text="Séparez les tags par des virgules. Vous pouvez aussi coller des liens ou des images Markdown dans le contenu.",
         widget=forms.TextInput(attrs={'placeholder': 'ex: projet, réunion, urgent'})
+    )
+    media_urls = forms.CharField(
+        required=False,
+        label='Médias / URLs',
+        help_text='Une URL par ligne. Les images et liens seront affichés dans la section Médias de la note.',
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'https://...'})
+    )
+    media_file = forms.FileField(
+        required=False,
+        label='Fichier média',
+        help_text='Téléchargez une image ou un fichier depuis votre ordinateur.',
+        widget=forms.ClearableFileInput(attrs={'class': 'form-control'})
     )
 
     class Meta:
         model = Note
-        fields = ['title', 'content', 'is_markdown', 'category', 'folder', 'tags', 'is_public']
+        fields = ['title', 'content', 'is_markdown', 'category', 'folder', 'tags', 'media_urls', 'media_file', 'is_public']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Titre de la note'}),
             'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 12, 'id': 'note-editor'}),
@@ -30,6 +43,8 @@ class NoteForm(forms.ModelForm):
         if self.user:
             self.fields['category'].queryset = Category.objects.filter(owner=self.user)
             self.fields['folder'].queryset = Folder.objects.filter(owner=self.user)
+        if self.instance and self.instance.pk and not self.data:
+            self.fields['tags'].initial = ', '.join(self.instance.tags.values_list('name', flat=True))
 
     def clean_tags(self):
         tags = self.cleaned_data.get('tags', '')
@@ -52,30 +67,22 @@ class NoteForm(forms.ModelForm):
 
 
 class ShareForm(forms.ModelForm):
-    username = forms.CharField(
+    user = forms.ModelChoiceField(
+        queryset=User.objects.exclude(is_superuser=True).order_by('username'),
         label='Utilisateur à partager',
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'nom d’utilisateur'})
+        widget=forms.Select(attrs={'class': 'form-select'}),
+        empty_label='--- Sélectionner un utilisateur ---'
     )
 
     class Meta:
         model = NoteShare
-        fields = ['username', 'permission']
+        fields = ['user', 'permission']
         widgets = {
             'permission': forms.Select(attrs={'class': 'form-select'}),
         }
 
-    def clean_username(self):
-        username = self.cleaned_data.get('username')
-        try:
-            return User.objects.get(username=username)
-        except User.DoesNotExist:
-            raise forms.ValidationError('Utilisateur introuvable.')
-
     def save(self, commit=True):
-        share = super().save(commit=False)
-        share.user = self.cleaned_data['username']
-        if commit:
-            share.save()
+        share = super().save(commit=commit)
         return share
 
 
